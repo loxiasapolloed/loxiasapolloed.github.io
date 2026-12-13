@@ -26,7 +26,7 @@ export function Header() {
             className="pointer-events-auto cursor-pointer"
           >
             <img
-              src={`${import.meta.env.BASE_URL}images/logo.svg`}
+              src={`${import.meta.env.BASE_URL}images/logo.png`}
               alt="Loxias Apollo"
               className="h-12 w-auto drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] md:h-20"
               onError={(e) => {

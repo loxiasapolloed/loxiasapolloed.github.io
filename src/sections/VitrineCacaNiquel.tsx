@@ -1304,7 +1304,7 @@ export function VitrineCacaNiquel() {
         <header className="flex items-end justify-between gap-4 lg:grid lg:grid-cols-[minmax(340px,430px)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
           <div className="flex shrink-0 justify-start lg:justify-center">
             <img
-              src={`${import.meta.env.BASE_URL}images/logo.svg`}
+              src={`${import.meta.env.BASE_URL}images/logo.png`}
               alt="Loxias Apollo"
               className="h-14 w-auto [filter:drop-shadow(0_1px_2px_rgba(255,246,213,0.55))_drop-shadow(0_5px_16px_rgba(0,0,0,0.62))] sm:h-20 lg:h-24"
               onError={(e) => {
