@@ -67,13 +67,13 @@ export function Hero() {
             onClick={() => scrollTo('#catalogo')} 
             className="btn-primary w-full sm:w-auto px-6 py-3 text-sm md:text-base"
           >
-            Explorar o catálogo
+            Sortear um livro
           </button>
           <button 
-            onClick={() => scrollTo('#autores')} 
+            onClick={() => scrollTo('#manifesto')} 
             className="btn-secondary w-full sm:w-auto px-6 py-3 text-sm md:text-base"
           >
-            Conhecer autores
+            Ler o manifesto
           </button>
         </div>
       </div>

@@ -62,6 +62,13 @@
   .font-serif {
     font-family: 'Cormorant Garamond', serif;
   }
+
+  /* Título da vitrine: Cinzel, a mesma família do logo, com presença
+     editorial clássica sobre o arqueiro e o dourado. */
+  .font-vitrine {
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: 0.045em;
+  }
   
   .font-sans {
     font-family: 'Inter', sans-serif;
@@ -242,4 +249,53 @@
 ::selection {
   background: rgba(201, 160, 76, 0.3);
   color: #F4F1EA;
+}
+
+/* Manifesto dentro do painel da vitrine (mesmo espaço da sinopse):
+   o texto integral, em escala compacta para caber no painel. */
+.manifesto-panel > header {
+  margin-bottom: 1.25rem;
+}
+.manifesto-panel > header > div {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+}
+/* Títulos do manifesto na mesma escrita da palavra Vitrine:
+   Cinzel com degradê branco-amarelo. */
+.manifesto-panel h1,
+.manifesto-panel h2 {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  background: linear-gradient(to bottom, #ffffff, #fff3c4, #e8c766);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
+}
+.manifesto-panel h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.manifesto-panel blockquote,
+.manifesto-panel section {
+  margin-bottom: 1.75rem;
+}
+.manifesto-panel blockquote {
+  padding: 1.25rem 1rem;
+}
+.manifesto-panel blockquote p {
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+.manifesto-panel h2 {
+  font-size: 1.35rem;
+}
+.manifesto-panel section.my-16 {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+  padding: 1.5rem 1.25rem;
 }

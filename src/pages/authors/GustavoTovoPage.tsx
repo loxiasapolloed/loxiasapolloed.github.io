@@ -8,11 +8,11 @@ export function GustavoTovoPage() {
       <nav className="fixed top-20 left-0 right-0 z-40 bg-[#1a1a1a]/95 backdrop-blur-md border-b border-[#C9A04C]/10">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link 
-            to="/#autores"
+            to="/#catalogo"
             className="inline-flex items-center gap-2 text-[#B8B2A6] hover:text-[#C9A04C] transition-colors group"
           >
             <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Voltar para Autores</span>
+            <span>Voltar para a vitrine</span>
           </Link>
         </div>
       </nav>
@@ -68,11 +68,11 @@ export function GustavoTovoPage() {
         {/* Botão de retorno */}
         <div className="mt-12 text-center">
           <Link 
-            to="/#autores"
+            to="/#catalogo"
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#C9A04C]/10 border border-[#C9A04C]/30 rounded-lg text-[#C9A04C] hover:bg-[#C9A04C]/20 transition-all group"
           >
             <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Voltar para Autores</span>
+            <span>Voltar para a vitrine</span>
           </Link>
         </div>
       </article>

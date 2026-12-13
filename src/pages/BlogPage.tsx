@@ -197,22 +197,6 @@ export function BlogPage() {
           </div>
         )}
 
-        {/* Footer com CTA */}
-        <div className="mt-16 text-center p-8 bg-gradient-to-r from-gold/5 via-gold/10 to-gold/5 border border-gold/20 rounded-xl">
-          <p className="text-stone mb-4">
-            Quer receber os novos posts diretamente no seu e-mail?
-          </p>
-          <a 
-            href="https://iotasubscrito.substack.com/subscribe"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gold text-dark font-semibold rounded-lg hover:bg-gold/90 transition-all"
-          >
-            <span>Assinar Newsletter</span>
-            <ExternalLink size={20} />
-          </a>
-        </div>
-
         {/* Botão de Retorno */}
         <div className="mt-12 text-center">
           <Link 

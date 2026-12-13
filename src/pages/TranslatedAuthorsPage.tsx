@@ -127,19 +127,6 @@ export function TranslatedAuthorsPage() {
           ))}
         </div>
 
-        {/* CTA */}
-        <div className="mt-16 text-center p-8 bg-gradient-to-r from-[#C9A04C]/5 via-[#C9A04C]/10 to-[#C9A04C]/5 border border-[#C9A04C]/20 rounded-xl">
-          <p className="text-[#B8B2A6] mb-4">
-            Quer sugerir algum autor esquecido para tradução?
-          </p>
-          <a 
-            href="mailto:contato@loxiasapollo.com.br"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#C9A04C]/10 border border-[#C9A04C]/30 rounded-lg text-[#C9A04C] hover:bg-[#C9A04C]/20 transition-all"
-          >
-            <span>Entre em contato</span>
-          </a>
-        </div>
-
         {/* Botão de retorno */}
         <div className="mt-12 text-center">
           <Link 
