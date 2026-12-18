@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Dices } from "lucide-react";
 import {
@@ -282,7 +282,7 @@ function Reel({ position, order, cardWidth, spacing, highlight, highlightOffsets
             key={offset}
             className={`pointer-events-none absolute left-1/2 top-1/2 z-[120] rounded-2xl border-2 transition-all duration-500 ${
               highlight && highlightOffsets.length
-                ? "border-[#F2D57E] shadow-[0_0_36px_rgba(232,199,102,0.75)]"
+                ? "loxias-win-frame border-[#F2D57E] shadow-[0_0_36px_rgba(232,199,102,0.75)]"
                 : "border-[#C9A04C]/30"
             }`}
             style={{
@@ -863,6 +863,119 @@ function AuthorsPanelContent({
   );
 }
 
+
+/** Luzes de marquise ao redor da grade, como máquina de tigrinho:
+ *  lâmpadas douradas alternando aceso/apagado durante o giro e na
+ *  celebração. Decorativas, fora da árvore de acessibilidade. */
+function MarqueeLights({ active, fast }: { active: boolean; fast?: boolean }) {
+  const bulbs = useMemo(() => {
+    const list: { left: string; top: string; delay: number }[] = [];
+    const per = 14;
+    for (let i = 0; i < per; i++) {
+      const t = `${(i / (per - 1)) * 100}%`;
+      list.push({ left: t, top: "4px", delay: i % 2 });
+      list.push({ left: t, top: "calc(100% - 12px)", delay: (i + 1) % 2 });
+    }
+    const side = 10;
+    for (let i = 1; i < side - 1; i++) {
+      const t = `${(i / (side - 1)) * 100}%`;
+      list.push({ left: "4px", top: t, delay: i % 2 });
+      list.push({ left: "calc(100% - 12px)", top: t, delay: (i + 1) % 2 });
+    }
+    return list;
+  }, []);
+  if (!active) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[160]" aria-hidden>
+      {bulbs.map((b, i) => (
+        <span
+          key={i}
+          className="loxias-bulb absolute h-2 w-2 rounded-full"
+          style={{
+            left: b.left,
+            top: b.top,
+            animationDelay: `${b.delay * (fast ? 0.16 : 0.32)}s`,
+            animationDuration: fast ? "0.32s" : "0.64s",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Explosão de confete/moedas douradas sobre a capa vencedora. */
+function GoldenConfetti({ seed }: { seed: string }) {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 46 }, (_, i) => {
+        const rand = (n: number) => {
+          const x = Math.sin(seed.length * 97 + i * 57 + n * 131) * 10000;
+          return x - Math.floor(x);
+        };
+        return {
+          left: `${rand(1) * 100}%`,
+          delay: `${rand(2) * 0.9}s`,
+          duration: `${1.7 + rand(3) * 1.6}s`,
+          size: 5 + rand(4) * 7,
+          round: rand(5) > 0.45,
+          drift: `${(rand(6) - 0.5) * 90}px`,
+          spin: `${360 + rand(7) * 540}deg`,
+          color: ["#F2D57E", "#E8C766", "#FFF3C4", "#C98A10"][i % 4],
+        };
+      }),
+    [seed],
+  );
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[170] overflow-hidden" aria-hidden>
+      {pieces.map((piece, i) => (
+        <span
+          key={i}
+          className="loxias-confetti absolute top-[-4%]"
+          style={
+            {
+              left: piece.left,
+              width: piece.size,
+              height: piece.round ? piece.size : piece.size * 0.45,
+              borderRadius: piece.round ? "9999px" : "2px",
+              background: `radial-gradient(circle at 35% 30%, #FFF8DC, ${piece.color} 65%)`,
+              boxShadow: "0 0 8px rgba(242,213,126,0.8)",
+              animationDelay: piece.delay,
+              animationDuration: piece.duration,
+              "--loxias-drift": piece.drift,
+              "--loxias-spin": piece.spin,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+const celebrationCss = `
+@keyframes loxias-bulb { 0%,100% { background:#FFF3C4; box-shadow:0 0 12px 3px rgba(242,213,126,.95);} 50% { background:#7a5a12; box-shadow:0 0 2px rgba(242,213,126,.25);} }
+.loxias-bulb { animation-name: loxias-bulb; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+@keyframes loxias-confetti { 0% { transform: translate3d(0,-10%,0) rotate(0deg); opacity:1;} 85% { opacity:1;} 100% { transform: translate3d(var(--loxias-drift), 560px, 0) rotate(var(--loxias-spin)); opacity:0;} }
+.loxias-confetti { animation-name: loxias-confetti; animation-iteration-count: 1; animation-timing-function: cubic-bezier(.2,.7,.4,1); animation-fill-mode: both; }
+@keyframes loxias-win-frame { 0%,100% { border-color:#FFF3C4; box-shadow:0 0 42px rgba(242,213,126,.95), inset 0 0 22px rgba(242,213,126,.45); opacity:1;} 50% { border-color:#C98A10; box-shadow:0 0 10px rgba(242,213,126,.35), inset 0 0 6px rgba(242,213,126,.15); opacity:.72;} }
+.loxias-win-frame { animation: loxias-win-frame .42s ease-in-out infinite; }
+@keyframes loxias-win-line { 0%,100% { opacity:1;} 50% { opacity:.35;} }
+.loxias-win-line { animation: loxias-win-line .42s ease-in-out infinite; }
+@keyframes loxias-winner-overlay { 0% { opacity:0;} 100% { opacity:1;} }
+.loxias-winner-overlay { animation: loxias-winner-overlay 1.1s ease both; }
+@keyframes loxias-winner-in { 0% { transform: scale(.68) rotate(-2deg); opacity:0;} 60% { transform: scale(1.03) rotate(.6deg); opacity:1;} 100% { transform: scale(1) rotate(0deg); opacity:1;} }
+.loxias-winner-in { animation: loxias-winner-in 1.15s cubic-bezier(.22,.9,.28,1) both; }
+@keyframes loxias-winner-pulse { 0%,100% { filter: drop-shadow(0 0 18px rgba(242,213,126,.55));} 50% { filter: drop-shadow(0 0 42px rgba(242,213,126,.95));} }
+.loxias-winner-pulse { animation: loxias-winner-pulse 1.15s ease-in-out infinite; }
+@keyframes loxias-combo-pop { 0% { transform: scale(.4) rotate(-6deg); opacity:0;} 60% { transform: scale(1.18) rotate(2deg); opacity:1;} 100% { transform: scale(1) rotate(-2deg); opacity:1;} }
+.loxias-combo-pop { animation: loxias-combo-pop .5s cubic-bezier(.2,1.6,.4,1) .55s both; }
+@keyframes loxias-shine { 0% { transform: translateX(-130%) skewX(-18deg);} 100% { transform: translateX(230%) skewX(-18deg);} }
+.loxias-shine { animation: loxias-shine 1.6s ease-in-out .4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .loxias-bulb, .loxias-confetti, .loxias-winner-in, .loxias-winner-overlay, .loxias-winner-pulse, .loxias-combo-pop, .loxias-shine, .loxias-win-frame, .loxias-win-line { animation: none !important; }
+  .loxias-confetti { display: none; }
+}
+`;
+
 export function VitrineCacaNiquel() {
   const reducedMotion = useReducedMotion();
   const archerImage = reducedMotion ? archerStatic : archerAnimated;
@@ -895,6 +1008,15 @@ export function VitrineCacaNiquel() {
     | { kind: "author"; authorId: AuthorId }
   >({ kind: "book" });
   const [landed, setLanded] = useState(false);
+  // Fase intermediária do resultado: primeiro a grade fica visível
+  // com a sequência vencedora contornada e piscando; só depois a
+  // capa maior ocupa a grade, em transição devagar.
+  const [showWinner, setShowWinner] = useState(false);
+  // Celebração estilo tigrinho: sequência de sorteios vira combo e
+  // pontos contados na tela do resultado (sem dinheiro, só festa).
+  const [combo, setCombo] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [shownPoints, setShownPoints] = useState(0);
   const [winCells, setWinCells] = useState<WinCell[]>([
     { reel: 0, offset: 0 },
     { reel: 1, offset: 0 },
@@ -966,6 +1088,24 @@ export function VitrineCacaNiquel() {
     });
   });
 
+  useEffect(() => {
+    if (reducedMotion || shownPoints === points) {
+      setShownPoints(points);
+      return;
+    }
+    const from = shownPoints;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / 900, 1);
+      setShownPoints(Math.round(from + (points - from) * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [points, reducedMotion]);
+
   useEffect(
     () => () => {
       animations.current.forEach((a) => a.stop());
@@ -1012,6 +1152,7 @@ export function VitrineCacaNiquel() {
     setPanel({ kind: "book" });
     setSpinning(true);
     setLanded(false);
+    setShowWinner(false);
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
 
@@ -1087,6 +1228,15 @@ export function VitrineCacaNiquel() {
             total * Math.ceil((current + travels[reel] - finalIndexes[reel]) / total)
           : finalIndexes[reel] +
             total * Math.floor((current - travels[reel] - finalIndexes[reel]) / total);
+      // Near-miss: a última coluna passa um pouco do livro vencedor
+      // e volta, o suspense clássico do tigrinho.
+      if (!reducedMotion && reel === lastReel) {
+        return animate(pos, [current, target + dir * 0.85, target], {
+          duration: durations[reel],
+          times: [0, 0.9, 1],
+          ease: [0.12, 0.82, 0.08, 1] as [number, number, number, number],
+        });
+      }
       return animate(pos, target, {
         duration: durations[reel],
         // Arranque rápido e desaceleração longa, como máquina de verdade.
@@ -1094,17 +1244,33 @@ export function VitrineCacaNiquel() {
       });
     });
 
-    // A última coluna para: aí o resultado aparece, a linha vencedora
-    // acende e, passados alguns segundos, as colunas voltam a se
-    // movimentar (a sinopse fica).
+    // A última coluna para: a grade fica alguns instantes com a
+    // sequência vencedora contornada e piscando, como slot machine
+    // marcando a linha premiada; depois a capa maior ocupa a grade
+    // em transição devagar, fica 8s e as colunas voltam a derivar.
     const finish = window.setTimeout(
       () => {
         setResult(winner);
         setSpinning(false);
         setLanded(true);
-        if (!reducedMotion) {
-          const resume = window.setTimeout(() => setLanded(false), 5000);
-          timers.current.push(resume);
+        const reveal = () => {
+          setShowWinner(true);
+          setCombo((c) => {
+            const next = c + 1;
+            setPoints((p) => p + 300 + next * 100);
+            return next;
+          });
+        };
+        if (reducedMotion) {
+          // Sem piscar: capa maior direto, transição simples.
+          reveal();
+        } else {
+          const revealTimer = window.setTimeout(reveal, 2100);
+          const resume = window.setTimeout(() => {
+            setLanded(false);
+            setShowWinner(false);
+          }, 2100 + 8000);
+          timers.current.push(revealTimer, resume);
         }
       },
       Math.max(...durations) * 1000 + 60,
@@ -1125,6 +1291,7 @@ export function VitrineCacaNiquel() {
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];
       setLanded(false);
+      setShowWinner(false);
       setPanel({ kind: "book" });
       setResult(cover);
       const coverIndex = covers.indexOf(cover);
@@ -1422,10 +1589,49 @@ export function VitrineCacaNiquel() {
                       ratios={ratios}
                     />
                   </div>
+                  <style>{celebrationCss}</style>
+                  <MarqueeLights active={!reducedMotion && (spinning || landed)} fast={spinning} />
+                  {/* Resultado: a capa vencedora OCUPA a grade 3x3
+                      inteira, com confete dourado, combo e pontos. */}
+                  {landed && showWinner && !spinning && result ? (
+                    <div className={`absolute inset-0 z-[150] overflow-hidden rounded-[1.35rem] bg-black/70 ${reducedMotion ? "" : "loxias-winner-overlay"}`}>
+                      <img
+                        src={result.image}
+                        alt=""
+                        aria-hidden
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-35 blur-md"
+                      />
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.72)_100%)]" />
+                      {!reducedMotion ? <GoldenConfetti seed={result.title} /> : null}
+                      <div className="relative flex h-full flex-col items-center justify-center px-4 py-3">
+                        <div className={`relative max-h-full ${reducedMotion ? "" : "loxias-winner-in loxias-winner-pulse"}`}>
+                          <img
+                            src={result.image}
+                            alt={`Capa de ${result.title}`}
+                            draggable={false}
+                            className="max-h-[calc(100%-0px)] w-auto max-w-full select-none rounded-xl object-contain shadow-[0_24px_60px_rgba(0,0,0,0.7)] ring-2 ring-[#F2D57E]"
+                            style={{ height: Math.max(windowsHeight - 86, 180) }}
+                          />
+                          {!reducedMotion ? (
+                            <span className="pointer-events-none absolute inset-y-0 w-1/3 overflow-hidden rounded-xl" aria-hidden>
+                              <span className="loxias-shine absolute inset-y-0 left-0 w-full bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                            </span>
+                          ) : null}
+                        </div>
+                        <p
+                          className={`mt-2 text-center font-vitrine text-[clamp(20px,6vw,30px)] font-bold uppercase leading-none tracking-wide text-[#F2D57E] [text-shadow:0_2px_10px_rgba(0,0,0,0.9)] ${reducedMotion ? "" : "loxias-combo-pop"}`}
+                          aria-live="polite"
+                        >
+                          Combo ×3{combo > 1 ? ` · sequência ×${combo}` : ""} · {shownPoints.toLocaleString("pt-BR")} pts
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
                   {/* Traço ligando os três iguais */}
-                  {landed && !spinning ? (
+                  {landed && !showWinner && !spinning ? (
                     <svg
-                      className="pointer-events-none absolute inset-0 z-[140] h-full w-full"
+                      className={`pointer-events-none absolute inset-0 z-[140] h-full w-full ${reducedMotion ? "" : "loxias-win-line"}`}
                       viewBox={`0 0 ${boxSize.width} ${boxSize.height}`}
                       preserveAspectRatio="none"
                       aria-hidden
